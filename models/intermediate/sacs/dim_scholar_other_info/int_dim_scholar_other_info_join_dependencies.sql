@@ -15,7 +15,13 @@ student_v2_latest AS (
         ,ispreregistered
         ,anticipatedenrollmentdate
         ,enrollmentdate
-    FROM {{ ref('stg_ioesd__student_v2_latest') }}
+    FROM (
+        SELECT
+            *
+            ,ROW_NUMBER() OVER (PARTITION BY idnumber ORDER BY modifiedon DESC) AS rn
+        FROM {{ ref('stg_ioesd__student_v2_latest') }}
+    ) AS deduped
+    WHERE rn = 1
 
 ),
 dim_scholar AS (
