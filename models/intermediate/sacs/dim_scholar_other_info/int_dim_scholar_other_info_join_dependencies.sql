@@ -2,7 +2,14 @@ WITH advisor AS (
     SELECT
         advisor_staff_id
         ,student_id
-    FROM {{ ref('stg_ioesd__advisor') }}
+    FROM (
+        SELECT
+            advisor_staff_id
+            ,student_id
+            ,ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY advisor_staff_id) AS rn
+        FROM {{ ref('stg_ioesd__advisor') }}
+    ) AS advisor_ranked
+    WHERE rn = 1
 
 ),
 student_v2_latest AS (
