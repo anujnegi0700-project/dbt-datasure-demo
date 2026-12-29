@@ -346,9 +346,9 @@ LEFT JOIN lookup_reenroll_likelihood AS lrl
 --     and
 --     active is true
 --     and esd_school_name not ilike ('%train%') 
---     and esd_school_name not ilike ('%summer%')
---     and esd_school_name not ilike ('%rtls%')
---     and esd_school_name not ilike ('%test%')
+--     and esd_school_name not ilike ('%summer%') 
+--     and esd_school_name not ilike ('%rtls%') 
+--     and esd_school_name not ilike ('%test%') 
 --     -- Test restriction to isolate issue
 --     and esd_school_name ilike ('%Ridgewood%')
 -- order by
