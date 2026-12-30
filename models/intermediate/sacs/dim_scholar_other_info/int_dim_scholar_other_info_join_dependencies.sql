@@ -304,7 +304,7 @@ LEFT JOIN student_v2_latest AS ioe_student
 LEFT JOIN ats_ell AS ell
     ON ell.osis_student_id=dslr.osis_student_id
 LEFT JOIN ats_fost_home AS fh
-    ON ell.osis_student_id = fh.osis_id
+    ON dslr.osis_student_id = fh.osis_id
     AND ell.ell_last = fh.inserted_date
 LEFT JOIN ats_frpl AS frpl
     ON dslr.dwh_scholar_id=frpl.dwh_scholar_id
