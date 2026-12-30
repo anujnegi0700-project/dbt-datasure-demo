@@ -204,6 +204,19 @@ lookup_reenroll_likelihood AS (
     sa_scholar_id AS sa_scholar_id_lookup,
     "re-enroll_likelihood" AS re_enroll_likelihood_lookup
     FROM {{ ref('stg_raw_sy_26_27_re_enroll') }}
+),
+advisor_dedup AS (
+    SELECT
+        student_id
+        ,advisor_staff_id
+    FROM (
+        SELECT
+            student_id
+            ,advisor_staff_id
+            ,ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY advisor_staff_id) AS rn
+        FROM advisor
+    )
+    WHERE rn = 1
 )
 
 SELECT DISTINCT
@@ -319,7 +332,7 @@ LEFT JOIN sped_status AS sped
     ON sped.ioe_student_id=dslr.ioe_student_id
 LEFT JOIN ats_race AS race
     ON dslr.osis_student_id=race.id
-LEFT JOIN advisor AS ad
+LEFT JOIN advisor_dedup AS ad
     ON dslr.ioe_student_id=ad.student_id
 LEFT JOIN learning_codes AS lc
     ON dslr.ioe_student_id = lc.student_id
@@ -331,25 +344,3 @@ LEFT JOIN scholar_reenroll_likelihood AS srl
     ON dslr.ioa_student_id = srl.sa_scholar_id  
 LEFT JOIN lookup_reenroll_likelihood AS lrl
     ON dslr.ioa_student_id = lrl.sa_scholar_id_lookup
-
-
--- select 
--- --FanOut Example
---     *    
--- --Multiple Row Example: looks like the grades from esd dont match the cohort doc.
--- --    distinct  *
--- from
---     sacs.dim_school
--- where
---     -- Standard dim_school restrictions
---     dwh_school_year_id in (67)
---     and
---     active is true
---     and esd_school_name not ilike ('%train%') 
---     and esd_school_name not ilike ('%summer%')
---     and esd_school_name not ilike ('%rtls%')
---     and esd_school_name not ilike ('%test%')
---     -- Test restriction to isolate issue
---     and esd_school_name ilike ('%Ridgewood%')
--- order by
---     esd_school_name
