@@ -15,7 +15,13 @@ student_v2_latest AS (
         ,ispreregistered
         ,anticipatedenrollmentdate
         ,enrollmentdate
-    FROM {{ ref('stg_ioesd__student_v2_latest') }}
+    FROM (
+        SELECT
+            *
+            ,ROW_NUMBER() OVER (PARTITION BY idnumber ORDER BY enrollmentdate DESC NULLS LAST) AS rn
+        FROM {{ ref('stg_ioesd__student_v2_latest') }}
+    ) AS sv2
+    WHERE rn = 1
 
 ),
 dim_scholar AS (
@@ -345,7 +351,7 @@ LEFT JOIN lookup_reenroll_likelihood AS lrl
 --     dwh_school_year_id in (67)
 --     and
 --     active is true
---     and esd_school_name not ilike ('%train%') 
+--     and esd_school_name not ilike ('%train%')
 --     and esd_school_name not ilike ('%summer%')
 --     and esd_school_name not ilike ('%rtls%')
 --     and esd_school_name not ilike ('%test%')
