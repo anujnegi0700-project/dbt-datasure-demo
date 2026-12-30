@@ -300,27 +300,27 @@ SELECT DISTINCT
 
 FROM dim_scholar AS dslr
 LEFT JOIN student_v2_latest AS ioe_student
-    ON dslr.ioa_student_id=ioe_student.idnumber
+    ON dslr.ioe_student_id = ioe_student.idnumber
 LEFT JOIN ats_ell AS ell
-    ON ell.osis_student_id=dslr.osis_student_id
+    ON ell.osis_student_id = dslr.osis_student_id
 LEFT JOIN ats_fost_home AS fh
     ON ell.osis_student_id = fh.osis_id
     AND ell.ell_last = fh.inserted_date
 LEFT JOIN ats_frpl AS frpl
-    ON dslr.dwh_scholar_id=frpl.dwh_scholar_id
+    ON dslr.dwh_scholar_id = frpl.dwh_scholar_id
 LEFT JOIN bell_calendar_enrollment AS bce
-    ON bce.ioe_student_id=dslr.ioe_student_id
+    ON bce.ioe_student_id = dslr.ioe_student_id
 LEFT JOIN latest_exit_reason_fallback AS lerf
-    ON lerf.student_id=dslr.ioe_student_id
+    ON lerf.student_id = dslr.ioe_student_id
 LEFT JOIN dim_school AS ds
     ON ds.esd_school_id = bce.ioe_school_id
     AND ds.esd_school_year_id = bce.esd_school_year_id
 LEFT JOIN sped_status AS sped
-    ON sped.ioe_student_id=dslr.ioe_student_id
+    ON sped.ioe_student_id = dslr.ioe_student_id
 LEFT JOIN ats_race AS race
-    ON dslr.osis_student_id=race.id
+    ON dslr.osis_student_id = race.id
 LEFT JOIN advisor AS ad
-    ON dslr.ioe_student_id=ad.student_id
+    ON dslr.ioe_student_id = ad.student_id
 LEFT JOIN learning_codes AS lc
     ON dslr.ioe_student_id = lc.student_id
 LEFT JOIN ms_hs_enrollment AS ms_hs
@@ -345,7 +345,7 @@ LEFT JOIN lookup_reenroll_likelihood AS lrl
 --     dwh_school_year_id in (67)
 --     and
 --     active is true
---     and esd_school_name not ilike ('%train%') 
+--     and esd_school_name not ilike ('%train%')
 --     and esd_school_name not ilike ('%summer%')
 --     and esd_school_name not ilike ('%rtls%')
 --     and esd_school_name not ilike ('%test%')
