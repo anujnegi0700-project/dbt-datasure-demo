@@ -204,6 +204,19 @@ lookup_reenroll_likelihood AS (
     sa_scholar_id AS sa_scholar_id_lookup,
     "re-enroll_likelihood" AS re_enroll_likelihood_lookup
     FROM {{ ref('stg_raw_sy_26_27_re_enroll') }}
+),
+advisor_dedup AS (
+    SELECT
+        student_id
+        ,advisor_staff_id
+    FROM (
+        SELECT
+            student_id
+            ,advisor_staff_id
+            ,ROW_NUMBER() OVER (PARTITION BY student_id ORDER BY advisor_staff_id) AS rn
+        FROM advisor
+    )
+    WHERE rn = 1
 )
 
 SELECT DISTINCT
@@ -319,7 +332,7 @@ LEFT JOIN sped_status AS sped
     ON sped.ioe_student_id=dslr.ioe_student_id
 LEFT JOIN ats_race AS race
     ON dslr.osis_student_id=race.id
-LEFT JOIN advisor AS ad
+LEFT JOIN advisor_dedup AS ad
     ON dslr.ioe_student_id=ad.student_id
 LEFT JOIN learning_codes AS lc
     ON dslr.ioe_student_id = lc.student_id
