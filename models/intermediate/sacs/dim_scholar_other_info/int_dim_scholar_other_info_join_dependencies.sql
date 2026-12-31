@@ -15,6 +15,7 @@ student_v2_latest AS (
         ,ispreregistered
         ,anticipatedenrollmentdate
         ,enrollmentdate
+        ,ROW_NUMBER() OVER (PARTITION BY idnumber ORDER BY enrollmentdate DESC NULLS LAST) AS rn
     FROM {{ ref('stg_ioesd__student_v2_latest') }}
 
 ),
@@ -301,6 +302,7 @@ SELECT DISTINCT
 FROM dim_scholar AS dslr
 LEFT JOIN student_v2_latest AS ioe_student
     ON dslr.ioa_student_id=ioe_student.idnumber
+    AND ioe_student.rn = 1
 LEFT JOIN ats_ell AS ell
     ON ell.osis_student_id=dslr.osis_student_id
 LEFT JOIN ats_fost_home AS fh
